@@ -43,7 +43,19 @@ h2{margin:8px 0 14px;font-size:20px}
 .panel.show{display:block}
 .panel label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .panel input,.panel select,.panel textarea{width:100%;padding:9px;border:1px solid var(--fg);background:var(--bg)}
-.prev{max-width:140px;margin-top:8px;display:block}
+.inp{padding:10px;border:1px solid var(--fg);background:var(--bg)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.th{position:relative;width:78px;height:78px;border:1px solid var(--fg)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th b{position:absolute;top:-8px;right:-8px;background:var(--inv);color:var(--invfg);width:20px;height:20px;border-radius:50%;text-align:center;line-height:20px;font-size:12px;cursor:pointer}
+.gal{display:flex;flex-direction:column}
+.gal .img{flex:1}
+.gth{display:flex;gap:6px;padding:6px;overflow-x:auto}
+.gth img{width:54px;height:54px;object-fit:cover;border:2px solid transparent;cursor:pointer;opacity:.6}
+.gth img.on{border-color:var(--fg);opacity:1}
+.cnt{position:absolute;right:6px;bottom:6px;background:var(--inv);color:var(--invfg);font-size:12px;padding:2px 8px}
+.img{position:relative}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--inv);color:var(--invfg);padding:10px 16px;z-index:50;font-size:14px;max-width:90vw;text-align:center}
 .empty{color:var(--mut);padding:40px 0;text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal.show{display:flex}
@@ -65,63 +77,111 @@ h2{margin:8px 0 14px;font-size:20px}
 .qr{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 8px}
 .qr button{border:1px solid var(--fg);background:none;padding:4px 8px;font-size:12px;cursor:pointer}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:24px 16px 90px;text-align:center;color:var(--mut);font-size:13px}
+.logo{display:flex;align-items:center;gap:10px}
+.shop{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--fg);flex:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vt{display:flex}.vt button{border:2px solid var(--fg);background:transparent;padding:6px 12px;cursor:pointer;font-size:13px}
+.vt button+button{border-left:0}.vt button.on{background:var(--inv);color:var(--invfg)}
+.ds{display:none;color:var(--mut);font-size:13px;white-space:pre-line;overflow:hidden;max-height:3.9em}
+.grid.list{grid-template-columns:1fr}
+.grid.list .card{flex-direction:row}
+.grid.list .img{width:130px;flex:none}
+.grid.list .ds{display:block}
+.grid.list .btn{align-self:flex-start}
+.soldb{position:absolute;left:6px;top:6px;background:var(--inv);color:var(--invfg);padding:2px 10px;font-weight:600;font-size:13px}
+.sold .img img{filter:grayscale(1);opacity:.45}
+.dis{opacity:.5;pointer-events:none}
+.cat{font-size:12px;letter-spacing:.08em;color:var(--mut)}
+.pt{margin:0;font-size:22px;line-height:1.3}
+.pp{font-size:30px;font-weight:800}
+.spec{width:100%;border-collapse:collapse;font-size:14px;border-top:2px solid var(--fg)}
+.spec th,.spec td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.spec th{width:38%;font-weight:400;color:var(--mut)}.spec td{font-weight:600}
+.sec{font-weight:800;font-size:14px;margin-top:4px;border-left:4px solid var(--fg);padding-left:8px}
+.desc{white-space:pre-line;line-height:1.7;font-size:14px}
+.sp{font-size:12px;color:var(--mut)}
+.mg{font-size:12px;color:var(--mut);margin-top:6px}
+.body .row .btn{flex:1;min-width:110px}
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:480px){.f3{grid-template-columns:1fr 1fr}}
 .own{display:none}.owner .own{display:inline-block}
 </style>
 </head>
 <body>
-<div class="top"><span>ส่งฟรีเมื่อซื้อครบ 1,000 บาท · สอบถามทักไลน์ได้เลย</span><button id="ownerBtn">🔒 โหมดเจ้าของร้าน</button></div>
+<div class="top"><span>สอบถามทัก Instagram ได้เลย</span><button id="ownerBtn">🔒 โหมดเจ้าของร้าน</button></div>
+<div id="dbstat" style="display:none;background:var(--inv);color:var(--invfg);padding:8px 16px;font-size:13px"></div>
 <header>
-  <div class="logo"><span>Anime</span>Zone_2hd</div>
+  <div class="logo"><img class="shop" src="data:image/jpeg;base64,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" alt="AnimeZone_2hd"><div><span>Anime</span>Zone_2hd</div></div>
   <div class="search"><input id="q" placeholder="ค้นหาเสื้ออนิเมะ..."><button id="go">ค้นหา</button></div>
-  <a class="btn" id="lineTop" target="_blank" rel="noopener">LINE</a>
-  <a class="btn o" id="igTop" target="_blank" rel="noopener">Instagram</a>
+  <a class="btn" id="igTop" target="_blank" rel="noopener">Instagram</a>
 </header>
 <nav id="nav"></nav>
 <main>
   <div class="panel" id="addPanel">
-    <h2>➕ ลงขายเสื้อใหม่</h2>
+    <h2 id="pTitle">➕ ลงขายเสื้อใหม่</h2>
     <label>ชื่อสินค้า</label><input id="fT" placeholder="เช่น เสื้อยืด Naruto ไซส์ L">
     <label>ราคา (บาท)</label><input id="fP" type="number" min="0" placeholder="350">
     <label>หน้า / หมวดหมู่</label><select id="fG"></select>
-    <label>รายละเอียดเสื้อ</label><textarea id="fD" rows="4" placeholder="ไซส์ สี วัสดุ สภาพ..."></textarea>
-    <label>อัปโหลดรูปเสื้อ</label><input id="fI" type="file" accept="image/*"><img class="prev" id="prev" hidden alt="">
+    <div class="f3"><div><label>ไซส์</label><input id="fS" placeholder="เช่น XL"></div><div><label>ขนาดอก (นิ้ว)</label><input id="fC" placeholder="เช่น 24.5"></div><div><label>ความยาวเสื้อ (นิ้ว)</label><input id="fL" placeholder="เช่น 30"></div></div>
+    <label>รายละเอียดเพิ่มเติม (ปี สภาพ ตำหนิ วัสดุ ฯลฯ)</label><textarea id="fD" rows="4" placeholder="เช่น ตอกปี 1994 สภาพดี มีรอยซีดตามอายุการใช้งาน"></textarea>
+    <label>อัปโหลดรูปเสื้อ (สูงสุด 6 รูป · เลือกได้หลายรูปพร้อมกัน)</label><input id="fI" type="file" accept="image/*" multiple><div class="thumbs" id="thumbs"></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="save">ลงขายสินค้า</button><button class="btn o" id="cancel">ปิด</button></div>
   </div>
   <div class="row own" style="margin-bottom:14px"><button class="btn" id="addBtn">➕ เพิ่มสินค้า</button><button class="btn o" id="pageBtn">📄 เพิ่มหน้าใหม่</button></div>
-  <h2 id="title"></h2>
+  <div class="bar"><h2 id="title"></h2><div class="vt" id="vt"><button data-v="grid">▦ ไอคอน</button><button data-v="list">☰ รายการ</button></div></div>
   <div class="grid" id="grid"></div>
 </main>
-<footer>© AnimeZone_2hd · ติดต่อ LINE และ Instagram ได้ตลอด<br>ข้อมูลสินค้าบันทึกในเบราว์เซอร์ของเครื่องนี้</footer>
+<footer>© AnimeZone_2hd · ติดต่อสั่งซื้อทาง Instagram ได้ตลอด<br>ข้อมูลสินค้าอัปเดตแบบเรียลไทม์</footer>
 
 <div class="modal" id="modal"><div class="box" id="box"></div></div>
 
 <button class="btn fab" id="fab">💬 แชทสอบถาม</button>
 <div class="chat" id="chat">
   <h4>แชทกับ AnimeZone_2hd</h4>
-  <div class="msgs" id="msgs"><div class="m">สวัสดีครับ 👋 พิมพ์สอบถามรายละเอียดหรือราคาได้เลย ข้อความจะส่งต่อไปที่ LINE ร้าน</div></div>
+  <div class="msgs" id="msgs"><div class="m">สวัสดีครับ 👋 พิมพ์สอบถามรายละเอียดหรือราคาได้เลย ข้อความจะถูกคัดลอกแล้วเปิด Instagram ร้านให้ วางในแชทได้เลย</div></div>
   <div class="qr"><button>ราคาเท่าไหร่?</button><button>มีไซส์อะไรบ้าง?</button><button>ส่งกี่วัน?</button></div>
   <form id="cf"><input id="ci" placeholder="พิมพ์ข้อความ..."><button>ส่ง</button></form>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getDatabase, ref, push, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyD2k7_DGEs1sJxGuq_a-Czg0KdaEwExUqs",
+  authDomain: "animezone-a1673.firebaseapp.com",
+  projectId: "animezone-a1673",
+  databaseURL: "https://animezone-a1673-default-rtdb.asia-southeast1.firebasedatabase.app",
+  storageBucket: "animezone-a1673.firebasestorage.app",
+  messagingSenderId: "368566894707",
+  appId: "1:368566894707:web:dc331ff16b1b0310d3ea06"
+};
+const app = initializeApp(firebaseConfig), db = getDatabase(app), auth = getAuth(app);
 /* ===== ตั้งค่าร้าน: แก้ตรงนี้ ===== */
-const LINE_ID = "@animezone2hd";   // LINE Official ID (ใส่ @ นำหน้า)
 const IG_USER = "animezone_2hd";   // ชื่อ Instagram
-const OWNER_PIN = "1234";          // รหัสเข้าโหมดเจ้าของร้าน (เปลี่ยนได้)
+const OWNER_EMAIL = "axe07032541@gmail.com"; // อีเมลที่สร้างใน Firebase Authentication
 /* ================================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const KEY = "az2hd_v1";
-let S = { pages:["เสื้อยืด","ฮู้ดดี้"], items:[
-  {id:1,t:"เสื้อยืดลายอนิเมะ Oversize",p:390,g:"เสื้อยืด",d:"ผ้าคอตตอน 100% ไซส์ M-XL\nสีดำ ลายพิมพ์คมชัด",img:""},
-  {id:2,t:"ฮู้ดดี้ลายมังงะ ขาว-ดำ",p:790,g:"ฮู้ดดี้",d:"ผ้าสำลีหนานุ่ม ไซส์ L\nสภาพใหม่ ไม่เคยใส่",img:""},
-  {id:3,t:"เสื้อยืดวินเทจ Limited",p:450,g:"เสื้อยืด",d:"ไซส์ XL สีขาว\nหายาก มีจำนวนจำกัด",img:""}]};
-try { const r = localStorage.getItem(KEY); if (r) S = JSON.parse(r); } catch(e){}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ alert("พื้นที่เก็บข้อมูลเต็ม ลองลบสินค้าเก่าหรือใช้รูปเล็กลง"); } };
-let cur = "ทั้งหมด", owner = false, imgData = "", ctx = "";
-const lineUrl = t => `https://line.me/R/oaMessage/${encodeURIComponent(LINE_ID)}/?${encodeURIComponent(t||"สวัสดีครับ สนใจสินค้าที่ร้าน AnimeZone_2hd")}`;
+let S = { pages:["เสื้อยืด","ฮู้ดดี้"], items:[] };
+const fail = e => alert("บันทึกไม่สำเร็จ: " + (e.code || e.message));
+const savePages = () => set(ref(db,"meta"), {pages:S.pages, init:1}).catch(fail);
+const dbErr = e => { const d = $("#dbstat"); d.style.display = "block"; d.textContent = "⚠ เชื่อมต่อฐานข้อมูลไม่ได้ (" + (e.code||e.message) + ") — ตรวจว่าสร้าง Realtime Database และตั้ง Rules แล้ว"; };
+const dbOk = () => { $("#dbstat").style.display = "none"; };
+onValue(ref(db,"meta"), x => { dbOk(); const v = x.val(); if(v) S.pages = v.pages ? Object.values(v.pages) : []; render(); }, dbErr);
+onValue(ref(db,"items"), x => { dbOk(); const v = x.val() || {};
+  S.items = Object.entries(v).map(([id,d]) => ({...d, id, imgs:d.imgs ? Object.values(d.imgs) : []})).sort((a,b) => (b.ts||0) - (a.ts||0)); render(); }, dbErr);
+let cur = "ทั้งหมด", owner = false, imgs = [], ctx = "";
+const igUrl = "https://ig.me/m/" + IG_USER;
+let view = "grid", editId = null;
+try { view = localStorage.getItem("az_view") || "grid"; } catch(e){}
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.append(d); setTimeout(()=>d.remove(),3500); }
+function copyMsg(t){ try{ navigator.clipboard.writeText(t).then(()=>toast("คัดลอกข้อความแล้ว วางในแชท Instagram ได้เลย 📋")); }catch(e){} }
+document.addEventListener("click", e => { const a = e.target.closest("a.ig"); if(a && a.dataset.msg) copyMsg(a.dataset.msg); });
+const inch = v => { v = String(v||"").trim(); return v ? (/^[\d.\s\-–]+$/.test(v) ? v + " นิ้ว" : v) : ""; };
+const specLine = i => [i.sz && "ไซส์ " + i.sz, i.ch && "อก " + inch(i.ch), i.ln && "ยาว " + inch(i.ln)].filter(Boolean).join(" · ");
 const baht = n => "฿" + Number(n).toLocaleString("th-TH");
-$("#lineTop").href = lineUrl(); $("#igTop").href = "https://ig.me/m/" + IG_USER;
+$("#igTop").href = igUrl;
 
 function renderNav(){
   const all = ["ทั้งหมด", ...S.pages];
@@ -133,76 +193,110 @@ function render(){
   const q = $("#q").value.trim().toLowerCase();
   const list = S.items.filter(i => (cur==="ทั้งหมด"||i.g===cur) && (!q || (i.t+i.d).toLowerCase().includes(q)));
   $("#title").textContent = (q?`ผลค้นหา "${q}" · `:"") + cur + ` (${list.length} รายการ)`;
-  $("#grid").innerHTML = list.length ? list.map(i=>`<div class="card" data-id="${i.id}">
-    <div class="img">${i.img?`<img src="${i.img}" alt="${esc(i.t)}">`:"👕"}</div>
-    <div class="info"><div class="t">${esc(i.t)}</div><div class="p">${baht(i.p)}</div>
-    <a class="btn" target="_blank" rel="noopener" href="${lineUrl("สนใจ: "+i.t+" ("+baht(i.p)+")")}" onclick="event.stopPropagation()">ทักไลน์สั่งซื้อ</a></div></div>`).join("") : `<div class="empty">ยังไม่มีสินค้าในหน้านี้</div>`;
+  $("#grid").className = "grid" + (view==="list" ? " list" : "");
+  document.querySelectorAll("#vt button").forEach(b => b.classList.toggle("on", b.dataset.v===view));
+  $("#grid").innerHTML = list.length ? list.map(i=>`<div class="card${i.sold?" sold":""}" data-id="${i.id}">
+    <div class="img">${i.imgs[0]?`<img src="${i.imgs[0]}" alt="${esc(i.t)}">`:"👕"}${i.sold?`<span class="soldb">ขายแล้ว</span>`:""}${i.imgs.length>1?`<span class="cnt">📷 ${i.imgs.length}</span>`:""}</div>
+    <div class="info"><div class="t">${esc(i.t)}</div><div class="p">${baht(i.p)}</div>${specLine(i)?`<div class="sp">${esc(specLine(i))}</div>`:""}<div class="ds">${esc(i.d||"")}</div>
+    ${i.sold?`<span class="btn o dis">ขายแล้ว</span>`:`<a class="btn ig" target="_blank" rel="noopener" data-msg="${esc("สนใจ: "+i.t+" ("+baht(i.p)+")")}" href="${igUrl}" onclick="event.stopPropagation()">ทัก Instagram สั่งซื้อ</a>`}</div></div>`).join("") : `<div class="empty">ยังไม่มีสินค้าในหน้านี้</div>`;
 }
 function openItem(id){
   const i = S.items.find(x=>x.id==id); if(!i) return; ctx = i.t;
-  $("#box").innerHTML = `<div class="img">${i.img?`<img src="${i.img}" alt="">`:"👕"}</div>
-  <div class="body"><div class="mut">${esc(i.g)}</div><h2 style="margin:0">${esc(i.t)}</h2><div class="p" style="font-size:28px">${baht(i.p)}</div>
-  <pre>${esc(i.d)}</pre>
-  <a class="btn" target="_blank" rel="noopener" href="${lineUrl("สนใจ: "+i.t+" ("+baht(i.p)+")")}">💚 ติดต่อ LINE ทันที</a>
-  <a class="btn o" target="_blank" rel="noopener" href="https://ig.me/m/${IG_USER}">📷 ทัก Instagram</a>
-  <button class="btn o" id="ask">💬 แชทสอบถามสินค้านี้</button>
-  ${owner?`<button class="btn o" id="rm">🗑 ลบสินค้า</button>`:""}
+  $("#box").innerHTML = `<div class="gal"><div class="img">${i.imgs[0]?`<img id="big" src="${i.imgs[0]}" alt="">`:"👕"}</div>${i.imgs.length>1?`<div class="gth">${i.imgs.map((m,k)=>`<img src="${m}" data-k="${k}" class="${k?"":"on"}" alt="">`).join("")}</div>`:""}</div>
+  <div class="body"><div class="cat">${esc(i.g)}</div><h2 class="pt">${esc(i.t)}</h2><div class="pp">${baht(i.p)}</div>
+  <table class="spec"><tbody>
+  <tr><th>สถานะ</th><td>${i.sold?"ขายแล้ว":"พร้อมจำหน่าย"}</td></tr>
+  ${i.sz?`<tr><th>ไซส์</th><td>${esc(i.sz)}</td></tr>`:""}
+  ${i.ch?`<tr><th>ขนาดอก</th><td>${esc(inch(i.ch))}</td></tr>`:""}
+  ${i.ln?`<tr><th>ความยาวเสื้อ</th><td>${esc(inch(i.ln))}</td></tr>`:""}
+  <tr><th>หมวดหมู่</th><td>${esc(i.g)}</td></tr></tbody></table>
+  ${i.d?`<div class="sec">รายละเอียดสินค้า</div><div class="desc">${esc(i.d)}</div>`:""}
+  ${i.sold?`<div class="btn o dis">สินค้านี้ขายแล้ว</div>`:`<a class="btn ig" target="_blank" rel="noopener" data-msg="${esc("สนใจ: "+i.t+" ("+baht(i.p)+")")}" href="${igUrl}">📷 ทัก Instagram สั่งซื้อ</a>
+  <button class="btn o" id="ask">💬 แชทสอบถามสินค้านี้</button>`}
+  ${owner?`<div class="mg">เมนูเจ้าของร้าน</div><div class="row"><button class="btn o" id="ed">✏️ แก้ไขสินค้า</button><button class="btn o" id="sd">${i.sold?"↩ ยกเลิกขายแล้ว":"✅ ทำเครื่องหมายขายแล้ว"}</button><button class="btn o" id="rm">🗑 ลบสินค้า</button></div>`:""}
   <button class="btn o" id="cl">ปิด</button></div>`;
   $("#modal").classList.add("show");
   $("#cl").onclick = () => $("#modal").classList.remove("show");
-  $("#ask").onclick = () => { $("#modal").classList.remove("show"); $("#chat").classList.add("show"); $("#ci").focus(); };
-  if($("#rm")) $("#rm").onclick = () => { if(confirm("ลบสินค้านี้?")){ S.items = S.items.filter(x=>x.id!=id); save(); $("#modal").classList.remove("show"); render(); } };
+  document.querySelectorAll(".gth img").forEach(t => t.onclick = () => { $("#big").src = t.src; document.querySelectorAll(".gth img").forEach(x=>x.classList.toggle("on", x===t)); });
+  if($("#ask")) $("#ask").onclick = () => { $("#modal").classList.remove("show"); $("#chat").classList.add("show"); $("#ci").focus(); };
+  if($("#ed")) $("#ed").onclick = () => { $("#modal").classList.remove("show"); openEdit(i); };
+  if($("#sd")) $("#sd").onclick = () => { update(ref(db,"items/"+id), {sold: !i.sold}).catch(fail); $("#modal").classList.remove("show"); };
+  if($("#rm")) $("#rm").onclick = () => { if(confirm("ลบสินค้านี้?")){ remove(ref(db,"items/"+id)).catch(fail); $("#modal").classList.remove("show"); } };
 }
 $("#grid").onclick = e => { const c = e.target.closest(".card"); if(c) openItem(c.dataset.id); };
 $("#modal").onclick = e => { if(e.target.id==="modal") $("#modal").classList.remove("show"); };
 $("#nav").onclick = e => {
   const b = e.target.closest("button"); if(!b) return;
-  if(b.dataset.del){ if(confirm("ลบหน้า "+b.dataset.del+" ? สินค้าในหน้านี้จะถูกลบด้วย")){ S.pages = S.pages.filter(p=>p!==b.dataset.del); S.items = S.items.filter(i=>i.g!==b.dataset.del); if(cur===b.dataset.del) cur="ทั้งหมด"; save(); render(); } return; }
+  if(b.dataset.del){ if(confirm("ลบหน้า "+b.dataset.del+" ? สินค้าในหน้านี้จะถูกลบด้วย")){ const dp = b.dataset.del, ids = S.items.filter(i=>i.g===dp).map(i=>i.id); S.pages = S.pages.filter(p=>p!==dp); if(cur===dp) cur="ทั้งหมด"; Promise.all([savePages(), ...ids.map(i=>remove(ref(db,"items/"+i)))]).catch(fail); } return; }
   cur = b.dataset.p; render();
 };
+$("#vt").onclick = e => { const b = e.target.closest("button"); if(!b) return; view = b.dataset.v; try { localStorage.setItem("az_view", view); } catch(x){} render(); };
 $("#go").onclick = render; $("#q").onkeydown = e => { if(e.key==="Enter") render(); };
 
+function setOwner(v){ owner = v; document.body.classList.toggle("owner", v);
+  $("#ownerBtn").textContent = v ? "🔓 ออกจากระบบเจ้าของร้าน" : "🔒 เข้าสู่ระบบเจ้าของร้าน";
+  if(!v) $("#addPanel").classList.remove("show"); render(); }
+onAuthStateChanged(auth, u => {
+  const ok = !!u && (u.email||"").toLowerCase() === OWNER_EMAIL.trim().toLowerCase();
+  if(u && !ok) alert("ล็อกอินสำเร็จ แต่อีเมล " + u.email + " ไม่ตรงกับ OWNER_EMAIL ในไฟล์ กรุณาแก้ให้ตรงกัน");
+  setOwner(ok); });
 $("#ownerBtn").onclick = () => {
-  if(!owner){ if(prompt("ใส่รหัสเจ้าของร้าน") !== OWNER_PIN) return alert("รหัสไม่ถูกต้อง"); owner = true; }
-  else owner = false;
-  document.body.classList.toggle("owner", owner);
-  $("#ownerBtn").textContent = owner ? "🔓 ออกจากโหมดเจ้าของร้าน" : "🔒 โหมดเจ้าของร้าน";
-  if(!owner) $("#addPanel").classList.remove("show");
-  render();
+  if(owner){ signOut(auth); return; }
+  $("#box").innerHTML = `<div class="body" style="grid-column:1/-1"><h2 style="margin:0">เข้าสู่ระบบเจ้าของร้าน</h2>
+  <input class="inp" id="lp" type="password" placeholder="ใส่รหัสผ่านเจ้าของร้าน" autocomplete="current-password"><div id="lerr" style="color:var(--mut);font-size:13px"></div>
+  <button class="btn" id="lg">เข้าสู่ระบบ</button><button class="btn o" id="cl">ปิด</button></div>`;
+  $("#modal").classList.add("show");
+  $("#cl").onclick = () => $("#modal").classList.remove("show");
+  const go = async () => {
+    $("#lerr").textContent = "กำลังเข้าสู่ระบบ...";
+    try { await signInWithEmailAndPassword(auth, OWNER_EMAIL.trim(), $("#lp").value); $("#modal").classList.remove("show"); }
+    catch(e){ $("#lerr").textContent = (e.code==="auth/invalid-credential" || e.code==="auth/wrong-password" || e.code==="auth/user-not-found" ? "รหัสผ่านไม่ถูกต้อง" : "เข้าสู่ระบบไม่สำเร็จ") + " (" + (e.code||e.message) + ")"; }
+  };
+  $("#lg").onclick = go; $("#lp").onkeydown = e => { if(e.key==="Enter") go(); }; $("#lp").focus();
 };
-$("#addBtn").onclick = () => $("#addPanel").classList.add("show");
-$("#cancel").onclick = () => $("#addPanel").classList.remove("show");
+const resetForm = () => { editId = null; imgs = []; drawThumbs(); ["fT","fP","fD","fI","fS","fC","fL"].forEach(i=>$("#"+i).value=""); $("#pTitle").textContent = "➕ ลงขายเสื้อใหม่"; $("#save").textContent = "ลงขายสินค้า"; };
+function openEdit(i){ editId = i.id; imgs = i.imgs.slice(); drawThumbs();
+  $("#fT").value = i.t; $("#fP").value = i.p; $("#fD").value = i.d || ""; $("#fS").value = i.sz || ""; $("#fC").value = i.ch || ""; $("#fL").value = i.ln || ""; $("#fG").value = i.g;
+  $("#pTitle").textContent = "✏️ แก้ไขสินค้า"; $("#save").textContent = "บันทึกการแก้ไข";
+  $("#addPanel").classList.add("show"); $("#addPanel").scrollIntoView({behavior:"smooth"}); }
+$("#addBtn").onclick = () => { resetForm(); $("#addPanel").classList.add("show"); };
+$("#cancel").onclick = () => { resetForm(); $("#addPanel").classList.remove("show"); };
 $("#pageBtn").onclick = () => {
   const n = (prompt("ชื่อหน้าใหม่ เช่น แจ็คเก็ต, กางเกง") || "").trim();
   if(!n || n==="ทั้งหมด" || S.pages.includes(n)) return;
-  S.pages.push(n); cur = n; save(); render();
+  S.pages.push(n); cur = n; savePages(); render();
 };
-$("#fI").onchange = e => {
-  const f = e.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = () => { const im = new Image(); im.onload = () => {
-    const k = Math.min(1, 700/Math.max(im.width, im.height)), c = document.createElement("canvas");
-    c.width = im.width*k; c.height = im.height*k; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    imgData = c.toDataURL("image/jpeg", .75); $("#prev").src = imgData; $("#prev").hidden = false; };
-    im.src = r.result; };
-  r.readAsDataURL(f);
+const drawThumbs = () => { $("#thumbs").innerHTML = imgs.map((m,k)=>`<div class="th"><img src="${m}" alt=""><b data-k="${k}">✕</b></div>`).join(""); };
+$("#thumbs").onclick = e => { const b = e.target.closest("b"); if(b){ imgs.splice(+b.dataset.k,1); drawThumbs(); } };
+const shrink = f => new Promise(ok => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+  const k = Math.min(1, 600/Math.max(im.width, im.height)), c = document.createElement("canvas");
+  c.width = im.width*k; c.height = im.height*k; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  ok(c.toDataURL("image/jpeg", .7)); }; im.onerror = () => ok(null); im.src = r.result; }; r.readAsDataURL(f); });
+$("#fI").onchange = async e => {
+  const files = [...e.target.files], room = 6 - imgs.length;
+  if(files.length > room) alert("ใส่รูปได้สูงสุด 6 รูปต่อสินค้า (เหลือที่ว่าง " + room + " รูป)");
+  for(const f of files.slice(0, room)){ const d = await shrink(f); if(d) imgs.push(d); }
+  e.target.value = ""; drawThumbs();
 };
 $("#save").onclick = () => {
   const t = $("#fT").value.trim(), p = $("#fP").value;
   if(!t || p==="") return alert("กรุณาใส่ชื่อสินค้าและราคา");
   if(!S.pages.length) return alert("กรุณาเพิ่มหน้าก่อน");
-  S.items.unshift({id:Date.now(), t, p:+p, g:$("#fG").value, d:$("#fD").value, img:imgData});
-  save(); imgData = ""; ["fT","fP","fD","fI"].forEach(i=>$("#"+i).value=""); $("#prev").hidden = true;
+  const data = {t, p:+p, g:$("#fG").value, d:$("#fD").value, sz:$("#fS").value.trim(), ch:$("#fC").value.trim(), ln:$("#fL").value.trim(), imgs:imgs.slice()};
+  if(JSON.stringify(data).length > 950000) return alert("รูปรวมใหญ่เกินไป ลองลดจำนวนรูปลง");
+  if(editId) update(ref(db,"items/"+editId), data).catch(fail); else push(ref(db,"items"), {...data, ts:Date.now()}).catch(fail);
+  resetForm();
   $("#addPanel").classList.remove("show"); render();
 };
 
-/* แชท: ตอบกลับเบื้องต้น แล้วส่งต่อข้อความไป LINE ร้าน */
+/* แชท: คัดลอกข้อความ แล้วเปิด Instagram ร้าน */
 $("#fab").onclick = () => $("#chat").classList.toggle("show");
 function say(t, me){ const d = document.createElement("div"); d.className = "m"+(me?" me":""); d.textContent = t; $("#msgs").append(d); $("#msgs").scrollTop = 1e6; }
 function send(t){
   if(!t.trim()) return; say(t, true);
-  const full = (ctx ? `[${ctx}] ` : "") + t;
-  setTimeout(() => { say("รับข้อความแล้วครับ กำลังเปิด LINE เพื่อส่งให้แอดมินตอบราคาและรายละเอียด 💬"); window.open(lineUrl(full), "_blank"); }, 500);
+  copyMsg((ctx ? `[${ctx}] ` : "") + t);
+  say("คัดลอกข้อความให้แล้ว กำลังเปิด Instagram ร้าน กดวางในแชทได้เลย 💬");
+  window.open(igUrl, "_blank");
 }
 $("#cf").onsubmit = e => { e.preventDefault(); send($("#ci").value); $("#ci").value = ""; };
 document.querySelector(".qr").onclick = e => { if(e.target.tagName==="BUTTON") send(e.target.textContent); };
